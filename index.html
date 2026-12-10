@@ -109,6 +109,11 @@
       transform: translateY(-1px);
     }
     button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled {
+      background: #3a3a3a;
+      color: #888;
+      cursor: not-allowed;
+    }
     .result {
       margin-top: 14px;
       font-size: 15px;
@@ -273,6 +278,10 @@
         <button id="part1">Часть 1</button>
         <button id="part2">Часть 2</button>
         <button id="partAll">Сразу все</button>
+      </div>
+
+      <div class="menu">
+        <button id="modulesBtn">Тренировка модулей</button>
       </div>
     </div>
 
@@ -458,7 +467,7 @@
         mode = null,          // режим текущего слова
         answered = false,
         right = 0,
-        history = [];         // [{ verb, user, asked, wrong }]
+        history = [];         // [{ verb, user, asked, wrong }] — для таблицы результатов
 
     const startEl = document.getElementById("startScreen"),
           quizEl = document.getElementById("quiz"),
@@ -634,6 +643,7 @@
         }
 
         // Раскладываем ответы по колонкам итоговой таблицы
+        // (порядок ввода зависит от режима задания!)
         const user = { inf: "", ps: "", pp: "", tr: "" };
         pairs.forEach(p => user[p.key] = p.el.value.trim());
         const asked = {
@@ -708,6 +718,11 @@
     restartBtn.addEventListener("click", backToMenu);
     btn.addEventListener("click", check);
     inputs.forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+
+    // Кнопка перехода на сайт с тренировкой модулей
+    document.getElementById("modulesBtn").addEventListener("click", () => {
+      window.location.href = "https://olegus202.github.io/translate_words_training/";
+    });
   </script>
 </body>
 </html>
