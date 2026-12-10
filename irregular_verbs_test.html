@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>Тренажёр неправильных глаголов</title>
+  <style>
+    :root {
+      --bg: #1a1a1a;
+      --card-bg: #2b2b2b;
+      --text: #e0e0e0;
+      --accent: #9b3cff;
+      --accent-hover: #7a2ad9;
+      --ok: #4caf50;
+      --bad: #ff5252;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      padding: 28px;
+      max-width: 560px;
+      width: 100%;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hint {
+      color: #aaa;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .progress {
+      color: #777;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+    .prompt {
+      font-size: 26px;
+      font-weight: bold;
+      color: #fff;
+      margin: 16px 0;
+      min-height: 36px;
+      word-break: break-word;
+    }
+    .label {
+      font-size: 13px;
+      color: #aaa;
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 17px;
+      margin-top: 6px;
+      border: 1px solid #444;
+      border-radius: 6px;
+      background: #1e1e1e;
+      color: #fff;
+      box-sizing: border-box;
+      transition: all 0.2s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 8px rgba(155, 60, 255, 0.3);
+    }
+    input.ok {
+      border-color: var(--ok);
+      background: rgba(76, 175, 80, 0.15);
+      color: #c3e6c4;
+    }
+    input.bad {
+      border-color: var(--bad);
+      background: rgba(255, 82, 82, 0.15);
+      color: #fccbcb;
+    }
+    button {
+      margin-top: 18px;
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    button:active:not(:disabled) { transform: translateY(0); }
+    .result {
+      margin-top: 14px;
+      font-size: 15px;
+      min-height: 24px;
+      font-weight: 500;
+    }
+    .score {
+      margin-top: 8px;
+      color: #ccc;
+      font-size: 14px;
+    }
+    .final {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .final .big {
+      font-size: 48px;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 12px 0;
+    }
+    .final .msg {
+      font-size: 16px;
+      color: #ccc;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .final button { margin-top: 20px; }
+    .hidden { display: none; }
+
+    /* Стартовый экран */
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .menu button {
+      width: 100%;
+      margin-top: 0;
+      padding: 14px;
+    }
+    .settings {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid #444;
+      border-radius: 10px;
+    }
+    .set-title {
+      font-size: 12px;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .seg {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .segbtn {
+      flex: 1 1 auto;
+      margin-top: 0;
+      padding: 10px 8px;
+      font-size: 14px;
+      background: #3a3a3a;
+      color: #ccc;
+      white-space: nowrap;
+    }
+    .segbtn:hover:not(:disabled) {
+      background: #474747;
+      transform: none;
+    }
+    .segbtn.active {
+      background: var(--accent);
+      color: #000;
+    }
+    .toggle {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px;
+      font-size: 14px;
+      background: #3a3a3a;
+      color: #ccc;
+    }
+    .toggle:hover:not(:disabled) {
+      background: #474747;
+      transform: none;
+    }
+    .toggle.on {
+      background: var(--accent);
+      color: #000;
+    }
+
+    /* Таблица результатов */
+    .table-wrap {
+      max-height: 65vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      margin-top: 18px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      text-align: left;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      table-layout: fixed;
+    }
+    col.c1 { width: 21%; }
+    col.c2 { width: 21%; }
+    col.c3 { width: 21%; }
+    col.c4 { width: 37%; }
+    col.c1.wide { width: 26%; }
+    col.c2.wide { width: 26%; }
+    col.c4.wide { width: 48%; }
+    th, td {
+      padding: 6px 7px;
+      border-bottom: 1px solid #3a3a3a;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #2b2b2b;
+      color: var(--accent);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      z-index: 1;
+    }
+    tr.ok td   { background: rgba(76, 175, 80, 0.10); }
+    tr.wrong td { background: rgba(255, 82, 82, 0.08); }
+    tr:last-child td { border-bottom: none; }
+    .user-ok { color: #7ddb85; }
+    .user-bad { color: #ff8a8a; }
+    .need { color: #ffb3b3; font-size: 11px; margin-top: 2px; }
+    .col-hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Стартовый экран с настройками -->
+    <div id="startScreen">
+      <h1>Неправильные глаголы</h1>
+      <div class="hint">Выберите часть таблицы и настройте проверку.</div>
+
+      <div class="settings">
+        <div class="set-title">Что даётся в задании</div>
+        <div class="seg">
+          <button class="segbtn active" data-mode="random">Рандом</button>
+          <button class="segbtn" data-mode="infinitive">Только инфинитив</button>
+          <button class="segbtn" data-mode="translation">Только перевод</button>
+        </div>
+        <button id="thirdToggle" class="toggle on">Третья форма (Past Participle): вкл</button>
+      </div>
+
+      <div class="menu">
+        <button id="part1">Часть 1</button>
+        <button id="part2">Часть 2</button>
+        <button id="partAll">Сразу все</button>
+      </div>
+    </div>
+
+    <!-- Квиз -->
+    <div id="quiz" class="hidden">
+      <h1>Неправильные глаголы</h1>
+      <div class="hint" id="quizHint">Заполни остальные формы.</div>
+      <div class="progress" id="progress"></div>
+      <div class="prompt" id="prompt"></div>
+
+      <div class="label" id="l1">Форма</div>
+      <input id="i1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+      <div class="label" id="l2">Форма</div>
+      <input id="i2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+      <div class="label" id="l3">Форма</div>
+      <input id="i3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+      <button id="btn">Проверить</button>
+
+      <div class="result" id="result"></div>
+      <div class="score" id="score"></div>
+    </div>
+
+    <!-- Результаты -->
+    <div id="finalScreen" class="final hidden">
+      <h1>Результат</h1>
+      <div class="big" id="finalScore"></div>
+      <div class="msg" id="finalMsg"></div>
+      <button id="restart">Начать заново</button>
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col class="c1" id="col1"><col class="c2" id="col2"><col class="c3" id="col3"><col class="c4" id="col4">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Инфинитив</th>
+              <th>Past Simple</th>
+              <th id="thPP">Past Participle</th>
+              <th>Перевод</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // [инфинитив, [past simple], [past participle], перевод]
+    // Перевод можно задавать массивом вариантов или одной строкой — оба формата работают.
+    const verbs = [
+      ["begin",  ["began"],            ["begun"],            ["начинать","начать","приступать","браться за что-либо"]],
+      ["blow",   ["blew"],             ["blown"],            ["дуть","подуть","развевать ветром","сдувать"]],
+      ["build",  ["built"],            ["built"],            ["строить","построить","возводить","создавать"]],
+      ["buy",    ["bought"],           ["bought"],           ["покупать","купить","приобретать","закупать"]],
+      ["choose", ["chose"],            ["chosen"],           ["выбирать","выбрать","отбирать","предпочитать"]],
+      ["cost",   ["cost"],             ["cost"],             ["стоить","обходиться","оцениваться в","иметь цену"]],
+      ["cut",    ["cut"],              ["cut"],              ["резать","отрезать","нарезать","сокращать","урезать"]],
+      ["draw",   ["drew"],             ["drawn"],            ["рисовать","нарисовать","чертить","притягивать внимание"]],
+      ["drive",  ["drove"],            ["driven"],           ["водить","водить машину","управлять","гнать"]],
+      ["fall",   ["fell"],             ["fallen"],           ["падать","упасть","снижаться","опускаться"]],
+      ["freeze", ["froze"],            ["frozen"],           ["замерзать","замёрзнуть","мёрзнуть","замораживать"]],
+      ["give",   ["gave"],             ["given"],            ["давать","дать","дарить","предоставлять"]],
+      ["hear",   ["heard"],            ["heard"],            ["слышать","услышать","узнавать","быть в курсе"]],
+      ["keep",   ["kept"],             ["kept"],             ["хранить","держать","сохранять","продолжать делать"]],
+      ["learn",  ["learned","learnt"], ["learned","learnt"], ["учиться","выучить","осваивать","узнавать новое"]],
+      ["lose",   ["lost"],             ["lost"],             ["терять","потерять","проигрывать","утрачивать"]],
+      ["mean",   ["meant"],            ["meant"],            ["подразумевать","значить","означать","иметь в виду","иметь ввиду","намереваться"]],
+      ["pay",    ["paid"],             ["paid"],             ["платить","заплатить","оплачивать","рассчитываться"]],
+      ["read",   ["read"],             ["read"],             ["читать","прочитать","изучать текст","интерпретировать"]],
+      ["say",    ["said"],             ["said"],             ["сказать","говорить","произнести","заявить"]],
+      ["sell",   ["sold"],             ["sold"],             ["продавать","продать","сбывать","реализовывать"]],
+      ["set",    ["set"],              ["set"],              ["устанавливать","настраивать","задавать","ставить"]],
+      ["speak",  ["spoke"],            ["spoken"],           ["разговаривать","беседовать","говорить","выступать"]],
+      ["spend",  ["spent"],            ["spent"],            ["тратить","потратить","проводить время","расходовать"]],
+      ["take",   ["took"],             ["taken"],            ["брать","взять","принимать","занимать время"]],
+      ["wake",   ["woke"],             ["woken"],            ["просыпаться","проснуться","будить","пробуждать"]],
+      ["write",  ["wrote"],            ["written"],          ["писать","написать","составлять","записывать"]],
+      ["become", ["became"],           ["become"],           ["становиться","стать","превращаться","делаться"]],
+      ["bring",  ["brought"],          ["brought"],          ["приносить","принести","приводить","доставлять"]],
+      ["burn",   ["burned","burnt"],   ["burned","burnt"],   ["гореть","жечь","сжигать","обжигать","перегорать"]],
+      ["catch",  ["caught"],           ["caught"],           ["ловить","поймать","успеть на транспорт","заразиться"]],
+      ["come",   ["came"],             ["come"],             ["приходить","прийти","приезжать","наступать о времени"]],
+      ["can",    ["could"],            ["been able to","can","-"],["мочь","уметь","сметь","быть в состоянии"]],
+      ["do",     ["did"],              ["done"],             ["делать","выполнять","заниматься","справляться"]],
+      ["drink",  ["drank"],            ["drunk"],            ["пить","выпить","распивать","употреблять напитки"]],
+      ["eat",    ["ate"],              ["eaten"],            ["есть","съесть","кушать","поглощать пищу"]],
+      ["feed",   ["fed"],              ["fed"],              ["кормить","накормить","питать","подавать топливо"]],
+      ["find",   ["found"],            ["found"],            ["находить","найти","искать","обнаруживать","считать мнение"]],
+      ["get",    ["got"],              ["got","gotten"],     ["получать","получить","доставать","становиться"]],
+      ["go",     ["went"],             ["gone"],             ["идти","ехать","пойти","поехать","уходить"]],
+      ["hide",   ["hid"],              ["hidden"],           ["прятать","прятаться","спрятать","скрывать"]],
+      ["know",   ["knew"],             ["known"],            ["знать","быть знакомым","уметь","распознавать"]],
+      ["light",  ["lit","lighted"],    ["lit","lighted"],    ["зажигать","освещать","поджигать","вспыхивать"]],
+      ["make",   ["made"],             ["made"],             ["изготавливать","создавать","производить","делать","заставлять"]],
+      ["meet",   ["met"],              ["met"],              ["встречать","встречаться","встретиться","знакомиться"]],
+      ["put",    ["put"],              ["put"],              ["класть","ставить","положить","помещать"]],
+      ["run",    ["ran"],              ["run"],              ["бежать","бегать","убежать","управлять бизнесом"]],
+      ["see",    ["saw"],              ["seen"],             ["видеть","увидеть","понимать","встречаться"]],
+      ["send",   ["sent"],             ["sent"],             ["посылать","отправлять","отправить","направлять","передавать"]],
+      ["sleep",  ["slept"],            ["slept"],            ["спать","заснуть","ночевать","дремать"]],
+      ["spell",  ["spelled","spelt"],  ["spelled","spelt"],  ["писать по буквам","произносить по буквам","называть","называть по буквам"]],
+      ["swim",   ["swam"],             ["swum"],             ["плавать","поплавать","переплывать","купаться"]],
+      ["teach",  ["taught"],           ["taught"],           ["учить","преподавать","обучать","наставлять"]],
+      ["wear",   ["wore"],             ["worn"],             ["носить","надевать","изнашивать","носиться о ткани"]]
+    ];
+
+    // Часть 2 — глаголы с картинки, которых нет в части 1
+    const verbs2 = [
+      ["be",         ["was","were","was/were"], ["been"],                 ["быть","являться","находиться","существовать"]],
+      ["bear",       ["bore"],                  ["born","borne"],         ["нести","выносить","терпеть","рождать"]],
+      ["beat",       ["beat"],                  ["beaten"],               ["бить","побить","избивать","побеждать","отбивать мясо"]],
+      ["bite",       ["bit"],                   ["bitten"],               ["кусать","укусить","жалить","клевать о рыбе"]],
+      ["break",      ["broke"],                 ["broken"],               ["ломать","сломать","разбивать","разбить","прерывать"]],
+      ["burst",      ["burst"],                 ["burst"],                ["взрываться","взорваться","разрываться","хлынуть потоком"]],
+      ["deal",       ["dealt"],                 ["dealt"],                ["иметь дело","разбираться","раздавать карты","торговать"]],
+      ["dig",        ["dug"],                   ["dug"],                  ["копать","выкопать","рыть","раскапывать"]],
+      ["dream",      ["dreamt","dreamed"],      ["dreamt","dreamed"],     ["мечтать","сниться","грезить","воображать"]],
+      ["feel",       ["felt"],                  ["felt"],                 ["чувствовать","почувствовать","ощущать","трогать"]],
+      ["fight",      ["fought"],                ["fought"],               ["сражаться","бороться","драться","отстаивать"]],
+      ["fly",        ["flew"],                  ["flown"],                ["летать","лететь","полететь","развеваться о флаге"]],
+      ["forbid",     ["forbade"],               ["forbidden"],            ["запрещать","запретить","не позволять","воспрещать"]],
+      ["forget",     ["forgot"],                ["forgotten"],            ["забывать","забыть","не помнить","выпускать из памяти"]],
+      ["forgive",    ["forgave"],               ["forgiven"],             ["прощать","простить","отпускать вину","снисходить"]],
+      ["grow",       ["grew"],                  ["grown"],                ["расти","вырастать","выращивать","увеличиваться"]],
+      ["have",       ["had"],                   ["had"],                  ["иметь","обладать","владеть"]],
+      ["hit",        ["hit"],                   ["hit"],                  ["ударять","ударить","бить","попадать в цель"]],
+      ["hold",       ["held"],                  ["held"],                 ["держать в руках","держать","проводить мероприятие","удерживать"]],
+      ["hurt",       ["hurt"],                  ["hurt"],                 ["повредить","причинять боль","болеть","обижать"]],
+      ["lead",       ["led"],                   ["led"],                  ["вести","возглавлять","руководить","приводить к результату"]],
+      ["leave",      ["left"],                  ["left"],                 ["оставлять","оставить","покидать","покинуть","уезжать"]],
+      ["lend",       ["lent"],                  ["lent"],                 ["одалживать","одолжить","давать взаймы","предоставлять"]],
+      ["let",        ["let"],                   ["let"],                  ["позволять","позволить","разрешать","сдавать в аренду"]],
+      ["lie",        ["lay"],                   ["lain"],                 ["лежать","располагаться","лгать","быть неверным"]],
+      ["ride",       ["rode"],                  ["ridden"],               ["ехать верхом","ездить верхом","кататься","управлять транспортом"]],
+      ["ring",       ["rang"],                  ["rung"],                 ["звонить","прозвонить","звенеть","звучать"]],
+      ["rise",       ["rose"],                  ["risen"],                ["подниматься","подняться","вставать","возрастать"]],
+      ["sew",        ["sewed"],                 ["sewn","sewed"],         ["шить","сшить","пришивать","зашивать"]],
+      ["shake",      ["shook"],                 ["shaken"],               ["трясти","потрясать","встряхивать","пожимать руку"]],
+      ["shine",      ["shone"],                 ["shone"],                ["светить","сиять","блестеть","полировать"]],
+      ["shoot",      ["shot"],                  ["shot"],                 ["стрелять","выстрелить","снимать видео","бросать"]],
+      ["show",       ["showed"],                ["shown"],                ["показывать","показать","демонстрировать","проявлять"]],
+      ["shut",       ["shut"],                  ["shut"],                 ["закрывать","закрыть","затворять","прекращать работу"]],
+      ["sing",       ["sang"],                  ["sung"],                 ["петь","спеть","напевать","звучать мелодично"]],
+      ["sit",        ["sat"],                   ["sat"],                  ["сидеть","сесть","позировать","оставаться на месте"]],
+      ["smell",      ["smelled","smelt"],       ["smelled","smelt"],      ["пахнуть","нюхать","чуять","ощущать запах"]],
+      ["stand",      ["stood"],                 ["stood"],                ["стоять","выдерживать","терпеть","быть расположенным"]],
+      ["steal",      ["stole"],                 ["stolen"],               ["воровать","украсть","похищать","делать незаметно"]],
+      ["stick",      ["stuck"],                 ["stuck"],                ["приклеиваться","приклеиться","приклеить","втыкать"]],
+      ["sting",      ["stung"],                 ["stung"],                ["жалить","ужалить","щипать о глазах","жечь"]],
+      ["sweep",      ["swept"],                 ["swept"],                ["мести","подметать","сметать","проноситься"]],
+      ["tear",       ["tore"],                  ["torn"],                 ["рвать","разрывать","порвать","отрывать"]],
+      ["tell",       ["told"],                  ["told"],                 ["рассказывать","рассказать","сообщать","говорить"]],
+      ["think",      ["thought"],               ["thought"],              ["думать","подумать","считать мнение","размышлять"]],
+      ["understand", ["understood"],            ["understood"],           ["понимать","понять","осмысливать","разбираться"]],
+      ["win",        ["won"],                   ["won"],                  ["выигрывать","выиграть","побеждать","добиваться"]]
+    ];
+
+    const parts = [
+      verbs,                  // Часть 1
+      verbs2,                 // Часть 2
+      verbs.concat(verbs2)    // Сразу все
+    ];
+
+    // Безопасные обращения к переводу: работает и с массивом, и со строкой
+    function translation(v) {
+      return Array.isArray(v[3]) ? v[3] : [v[3]];
+    }
+    function firstTranslation(v) {
+      return translation(v)[0];
+    }
+
+    // ===== Настройки =====
+    let modeSetting = "random"; // "random" | "infinitive" | "translation"
+    let useThird = true;        // проверять ли третью форму
+
+    let deck = [],
+        idx = 0,
+        current = null,
+        mode = null,          // режим текущего слова
+        answered = false,
+        right = 0,
+        history = [];         // [{ verb, user, asked, wrong }]
+
+    const startEl = document.getElementById("startScreen"),
+          quizEl = document.getElementById("quiz"),
+          finalEl = document.getElementById("finalScreen"),
+          quizHint = document.getElementById("quizHint"),
+          progressEl = document.getElementById("progress"),
+          promptEl = document.getElementById("prompt"),
+          inputs = [1,2,3].map(i => document.getElementById("i" + i)),
+          labels = [1,2,3].map(i => document.getElementById("l" + i)),
+          resultEl = document.getElementById("result"),
+          scoreEl = document.getElementById("score"),
+          btn = document.getElementById("btn"),
+          finalScoreEl = document.getElementById("finalScore"),
+          finalMsgEl = document.getElementById("finalMsg"),
+          restartBtn = document.getElementById("restart"),
+          tableBody = document.getElementById("tableBody"),
+          col1 = document.getElementById("col1"),
+          col2 = document.getElementById("col2"),
+          col3 = document.getElementById("col3"),
+          col4 = document.getElementById("col4"),
+          thPP = document.getElementById("thPP"),
+          thirdToggle = document.getElementById("thirdToggle");
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function normalize(s) {
+      return s.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
+    }
+
+    // Английские формы — только точное совпадение.
+    // Русский перевод — засчитываем точное совпадение или ключевое слово на границе слова.
+    function isCorrect(value, answers) {
+      if (!Array.isArray(answers)) answers = [answers];
+      const v = normalize(value);
+      return answers.some(a => {
+        const aNorm = normalize(a);
+        if (/[а-яё]/.test(aNorm)) {
+          if (aNorm === v) return true;
+          return aNorm.split(/\s+/).some(w => w.length > 2 &&
+            new RegExp("(^|[^а-яёa-z])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^а-яёa-z]|$)").test(v));
+        }
+        return aNorm === v;
+      });
+    }
+
+    // ===== Настройки: режим заданий =====
+    document.querySelectorAll(".segbtn").forEach(b => {
+      b.addEventListener("click", () => {
+        modeSetting = b.dataset.mode;
+        document.querySelectorAll(".segbtn").forEach(x => x.classList.toggle("active", x === b));
+      });
+    });
+
+    // ===== Настройки: третья форма вкл/выкл =====
+    thirdToggle.addEventListener("click", () => {
+      useThird = !useThird;
+      thirdToggle.classList.toggle("on", useThird);
+      thirdToggle.textContent = "Третья форма (Past Participle): " + (useThird ? "вкл" : "выкл");
+    });
+
+    function start(partIndex) {
+      deck = shuffle(parts[partIndex]);
+      idx = 0;
+      right = 0;
+      history = [];
+      startEl.classList.add("hidden");
+      finalEl.classList.add("hidden");
+      quizEl.classList.remove("hidden");
+      // Ширины колонок итоговой таблицы зависят от наличия третьей формы
+      col3.classList.toggle("hidden", !useThird);
+      thPP.classList.toggle("col-hidden", !useThird);
+      col1.classList.toggle("wide", !useThird);
+      col2.classList.toggle("wide", !useThird);
+      col4.classList.toggle("wide", !useThird);
+      quizHint.textContent = useThird
+        ? "Задание даётся инфинитивом или переводом. Заполни остальные формы."
+        : "Третья форма отключена: заполняем только Past Simple и перевод.";
+      next();
+    }
+
+    function backToMenu() {
+      quizEl.classList.add("hidden");
+      finalEl.classList.add("hidden");
+      startEl.classList.remove("hidden");
+    }
+
+    function next() {
+      if (idx >= deck.length) {
+        showFinal();
+        return;
+      }
+      current = deck[idx++];
+      mode = modeSetting === "random"
+        ? (Math.random() < 0.5 ? "infinitive" : "translation")
+        : modeSetting;
+      promptEl.textContent = mode === "infinitive" ? current[0] : firstTranslation(current);
+      progressEl.textContent = "Слово " + idx + " из " + deck.length;
+
+      // Раскладка полей ввода под режим и настройку третьей формы
+      let labelList, usedInputs;
+      if (mode === "infinitive") {
+        if (useThird) {
+          labelList = ["Past Simple", "Past Participle", "Перевод"];
+          usedInputs = 3;
+        } else {
+          labelList = ["Past Simple", "Перевод"];
+          usedInputs = 2;
+        }
+      } else {
+        if (useThird) {
+          labelList = ["Инфинитив", "Past Simple", "Past Participle"];
+          usedInputs = 3;
+        } else {
+          labelList = ["Инфинитив", "Past Simple"];
+          usedInputs = 2;
+        }
+      }
+      labels.forEach((l, i) => {
+        if (i < usedInputs) {
+          l.classList.remove("hidden");
+          l.textContent = labelList[i];
+          inputs[i].classList.remove("hidden");
+        } else {
+          l.classList.add("hidden");
+          inputs[i].classList.add("hidden");
+        }
+      });
+
+      inputs.forEach(i => { i.value = ""; i.className = ""; i.disabled = false; });
+      resultEl.textContent = "";
+      scoreEl.textContent = "Верных ответов: " + right;
+      answered = false;
+      btn.textContent = "Проверить";
+      inputs[0].focus();
+    }
+
+    function check() {
+      if (!answered) {
+        // Пары "ожидаемое — ввод" для видимых полей
+        const pairs = [];
+        if (mode === "infinitive") {
+          pairs.push({ exp: current[1], el: inputs[0], key: "ps" });
+          if (useThird) pairs.push({ exp: current[2], el: inputs[1], key: "pp" });
+          pairs.push({ exp: translation(current), el: inputs[useThird ? 2 : 1], key: "tr" });
+        } else {
+          pairs.push({ exp: [current[0]], el: inputs[0], key: "inf" });
+          pairs.push({ exp: current[1], el: inputs[1], key: "ps" });
+          if (useThird) pairs.push({ exp: current[2], el: inputs[2], key: "pp" });
+        }
+
+        const correct = pairs.map(p => isCorrect(p.el.value, p.exp));
+        const allOk = correct.every(Boolean);
+        pairs.forEach((p, i) => p.el.className = correct[i] ? "ok" : "bad");
+        inputs.forEach(i => i.disabled = true);
+
+        if (allOk) {
+          right++;
+          resultEl.textContent = "Верно! ✅";
+          resultEl.style.color = "#4caf50";
+        } else {
+          let full = current[0] + " — " + current[1][0];
+          if (useThird) full += " — " + current[2][0];
+          full += " (" + translation(current).join(", ") + ")";
+          resultEl.textContent = "Есть ошибки ❌ Правильно: " + full;
+          resultEl.style.color = "#ff5252";
+        }
+
+        // Раскладываем ответы по колонкам итоговой таблицы
+        const user = { inf: "", ps: "", pp: "", tr: "" };
+        pairs.forEach(p => user[p.key] = p.el.value.trim());
+        const asked = {
+          inf: mode === "translation",
+          ps: true,
+          pp: useThird,
+          tr: mode === "infinitive"
+        };
+        history.push({ verb: current, user: user, asked: asked, wrong: !allOk });
+
+        scoreEl.textContent = "Верных ответов: " + right;
+        answered = true;
+        btn.textContent = idx >= deck.length ? "Показать результат →" : "Следующий глагол →";
+      } else {
+        next();
+      }
+    }
+
+    // Ячейка таблицы: что ввёл пользователь + при ошибке правильный вариант.
+    // Если форма не спрашивалась — показываем правильный вариант зелёным.
+    function makeCell(userVal, expected, isOk, asked) {
+      const td = document.createElement("td");
+      const ans = document.createElement("div");
+      const showExpected = expected.filter(e => e !== "-");
+      ans.className = asked ? (isOk ? "user-ok" : "user-bad") : "user-ok";
+      ans.textContent = asked ? (userVal !== "" ? userVal : "—") : showExpected.join(" / ");
+      td.appendChild(ans);
+      if (asked && !isOk) {
+        const need = document.createElement("div");
+        need.className = "need";
+        need.textContent = "нужно: " + showExpected.join(" / ");
+        td.appendChild(need);
+      }
+      return td;
+    }
+
+    function showFinal() {
+      quizEl.classList.add("hidden");
+      finalEl.classList.remove("hidden");
+      const pct = deck.length ? Math.round(right / deck.length * 100) : 0;
+      finalScoreEl.textContent = right + " / " + deck.length + "  (" + pct + "%)";
+      let msg;
+      if (pct === 100)      msg = "Безупречно! Все формы отскакивают от зубов 🎉";
+      else if (pct >= 80)   msg = "Отличный результат! Осталось закрепить пару глаголов.";
+      else if (pct >= 60)   msg = "Хорошо! Самые коварные формы уже знакомы.";
+      else                  msg = "Есть над чем поработать — пройдите ещё раз, сложные глаголы запомнятся.";
+      finalMsgEl.textContent = msg;
+
+      // Таблица результатов: слова в том порядке, в каком выпадали
+      tableBody.innerHTML = "";
+      history.forEach(h => {
+        const v = h.verb;
+        const exp = [ [v[0]], v[1], v[2], translation(v) ];
+        const userVals = [ h.user.inf, h.user.ps, h.user.pp, h.user.tr ];
+        const askedArr = [ h.asked.inf, h.asked.ps, h.asked.pp, h.asked.tr ];
+
+        const tr = document.createElement("tr");
+        tr.className = h.wrong ? "wrong" : "ok";
+        exp.forEach((e, i) => {
+          const cell = makeCell(userVals[i], e, !askedArr[i] || isCorrect(userVals[i], e), askedArr[i]);
+          // Колонку Past Participle скрываем, если третья форма выключена
+          if (i === 2 && !useThird) cell.classList.add("col-hidden");
+          tr.appendChild(cell);
+        });
+        tableBody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("part1").addEventListener("click", () => start(0));
+    document.getElementById("part2").addEventListener("click", () => start(1));
+    document.getElementById("partAll").addEventListener("click", () => start(2));
+    restartBtn.addEventListener("click", backToMenu);
+    btn.addEventListener("click", check);
+    inputs.forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
+  </script>
+</body>
+</html>
