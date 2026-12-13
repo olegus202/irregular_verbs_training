@@ -1,736 +1,1033 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="data:,">
-  <title>Тренажёр неправильных глаголов</title>
-  <style>
-    :root {
-      --bg: #1a1a1a;
-      --card-bg: #2b2b2b;
-      --text: #e0e0e0;
-      --accent: #9b3cff;
-      --accent-hover: #7a2ad9;
-      --ok: #4caf50;
-      --bad: #ff5252;
-    }
-    body {
-      margin: 0;
-      padding: 20px;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-    }
-    .card {
-      background-color: var(--card-bg);
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-      padding: 28px;
-      max-width: 560px;
-      width: 100%;
-    }
-    h1 {
-      margin: 0 0 14px;
-      font-size: 22px;
-      color: var(--accent);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .hint {
-      color: #aaa;
-      font-size: 13px;
-      margin-bottom: 16px;
-      line-height: 1.4;
-    }
-    .progress {
-      color: #777;
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-    .prompt {
-      font-size: 26px;
-      font-weight: bold;
-      color: #fff;
-      margin: 16px 0;
-      min-height: 36px;
-      word-break: break-word;
-    }
-    .label {
-      font-size: 13px;
-      color: #aaa;
-      margin-top: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    input {
-      width: 100%;
-      padding: 10px;
-      font-size: 17px;
-      margin-top: 6px;
-      border: 1px solid #444;
-      border-radius: 6px;
-      background: #1e1e1e;
-      color: #fff;
-      box-sizing: border-box;
-      transition: all 0.2s;
-    }
-    input:focus {
-      border-color: var(--accent);
-      outline: none;
-      box-shadow: 0 0 8px rgba(155, 60, 255, 0.3);
-    }
-    input.ok {
-      border-color: var(--ok);
-      background: rgba(76, 175, 80, 0.15);
-      color: #c3e6c4;
-    }
-    input.bad {
-      border-color: var(--bad);
-      background: rgba(255, 82, 82, 0.15);
-      color: #fccbcb;
-    }
-    button {
-      margin-top: 18px;
-      padding: 12px 24px;
-      font-size: 16px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #000;
-      font-weight: bold;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-    button:hover:not(:disabled) {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-    button:active:not(:disabled) { transform: translateY(0); }
-    button:disabled {
-      background: #3a3a3a;
-      color: #888;
-      cursor: not-allowed;
-    }
-    .result {
-      margin-top: 14px;
-      font-size: 15px;
-      min-height: 24px;
-      font-weight: 500;
-    }
-    .score {
-      margin-top: 8px;
-      color: #ccc;
-      font-size: 14px;
-    }
-    .final {
-      text-align: center;
-      padding: 20px 0;
-    }
-    .final .big {
-      font-size: 48px;
-      font-weight: bold;
-      color: var(--accent);
-      margin: 12px 0;
-    }
-    .final .msg {
-      font-size: 16px;
-      color: #ccc;
-      line-height: 1.5;
-      white-space: pre-line;
-    }
-    .final button { margin-top: 20px; }
-    .hidden { display: none; }
-
-    /* Стартовый экран */
-    .menu {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 24px;
-    }
-    .menu button {
-      width: 100%;
-      margin-top: 0;
-      padding: 14px;
-    }
-    #modulesBtn {
-      background: #000;
-      color: var(--accent);
-      border: 2px solid var(--accent);
-    }
-    #modulesBtn:hover:not(:disabled) {
-      background: #1a1a1a;
-    }
-    .settings {
-      margin-top: 20px;
-      padding: 16px;
-      border: 1px solid #444;
-      border-radius: 10px;
-    }
-    .set-title {
-      font-size: 12px;
-      color: #aaa;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
-    }
-    .seg {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .segbtn {
-      flex: 1 1 auto;
-      margin-top: 0;
-      padding: 10px 8px;
-      font-size: 14px;
-      background: #3a3a3a;
-      color: #ccc;
-      white-space: nowrap;
-    }
-    .segbtn:hover:not(:disabled) {
-      background: #474747;
-      transform: none;
-    }
-    .segbtn.active {
-      background: var(--accent);
-      color: #000;
-    }
-    .toggle {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      font-size: 14px;
-      background: #3a3a3a;
-      color: #ccc;
-    }
-    .toggle:hover:not(:disabled) {
-      background: #474747;
-      transform: none;
-    }
-    .toggle.on {
-      background: var(--accent);
-      color: #000;
-    }
-
-    /* Таблица результатов */
-    .table-wrap {
-      max-height: 65vh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      margin-top: 18px;
-      border: 1px solid #444;
-      border-radius: 8px;
-      text-align: left;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-      table-layout: fixed;
-    }
-    col.c1 { width: 21%; }
-    col.c2 { width: 21%; }
-    col.c3 { width: 21%; }
-    col.c4 { width: 37%; }
-    col.c1.wide { width: 26%; }
-    col.c2.wide { width: 26%; }
-    col.c4.wide { width: 48%; }
-    th, td {
-      padding: 6px 7px;
-      border-bottom: 1px solid #3a3a3a;
-      text-align: left;
-      vertical-align: top;
-      word-break: break-word;
-    }
-    th {
-      position: sticky;
-      top: 0;
-      background: #2b2b2b;
-      color: var(--accent);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      z-index: 1;
-    }
-    tr.ok td   { background: rgba(76, 175, 80, 0.10); }
-    tr.wrong td { background: rgba(255, 82, 82, 0.08); }
-    tr:last-child td { border-bottom: none; }
-    .user-ok { color: #7ddb85; }
-    .user-bad { color: #ff8a8a; }
-    .need { color: #ffb3b3; font-size: 11px; margin-top: 2px; }
-    .col-hidden { display: none; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05040c" />
+  <title>Cyberpank Escaper</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2305040c'/%3E%3Cpath d='M32 6 58 32 32 58 6 32Z' fill='none' stroke='%234df3ff' stroke-width='4'/%3E%3Cpath d='M32 18 46 32 32 46 18 32Z' fill='%23ff2e88'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <div class="card">
-    <!-- Стартовый экран с настройками -->
-    <div id="startScreen">
-      <h1>Неправильные глаголы</h1>
-      <div class="hint">Выберите часть таблицы и настройте проверку.</div>
+  <canvas id="scene" aria-label="Игровая сцена"></canvas>
 
-      <div class="settings">
-        <div class="set-title">Что даётся в задании</div>
-        <div class="seg">
-          <button class="segbtn active" data-mode="random">Рандом</button>
-          <button class="segbtn" data-mode="infinitive">Только инфинитив</button>
-          <button class="segbtn" data-mode="translation">Только перевод</button>
+  <div id="fx-scanlines" aria-hidden="true"></div>
+  <div id="fx-vignette" aria-hidden="true"></div>
+
+  <div id="ui">
+    <!-- ================= МЕНЮ ================= -->
+    <section class="screen" id="screen-menu" aria-label="Главное меню">
+      <div class="menu-wrap">
+        <div class="menu-top">
+          <div class="brand">
+            <div class="brand-kicker"><i></i>NEO-CITY PROTOCOL // 2087<i></i></div>
+            <h1 class="logo">
+              <span class="logo-line logo-1" data-text="CYBERPANK">CYBERPANK</span>
+              <span class="logo-line logo-2" data-text="ESCAPER">ESCAPER</span>
+            </h1>
+            <p class="tagline">Они уже в твоей голове. <b>Беги.</b></p>
+          </div>
+
+          <div class="menu-actions">
+            <button class="btn btn-primary" data-action="play" type="button">
+              <span class="btn-index">01</span><span>Играть</span>
+            </button>
+            <button class="btn" data-action="records" type="button">
+              <span class="btn-index">02</span><span>Лидерборды</span>
+            </button>
+            <button class="btn" data-action="shop" type="button">
+              <span class="btn-index">03</span><span>Магазин</span>
+            </button>
+            <button class="btn" data-action="settings" type="button">
+              <span class="btn-index">04</span><span>Настройки</span>
+            </button>
+            <button class="btn" data-action="changelog" type="button">
+              <span class="btn-index">05</span><span>Обновления</span>
+            </button>
+            <button
+              class="btn btn-apply"
+              id="apply-open"
+              data-action="open-feedback"
+              type="button"
+            >
+              <span class="btn-index">06</span><span>💬 Отзывы &amp; заявки</span>
+            </button>
+            <button class="btn btn-admin" data-action="open-admin" type="button" hidden>
+              <span class="btn-index">07</span><span>🕹️ Админ-панель</span>
+            </button>
+            <button
+              class="btn btn-dev"
+              id="requests-open"
+              data-action="open-requests"
+              type="button"
+              hidden
+            >
+              <span class="btn-index">08</span><span>📨 Заявки <b id="requests-count">0</b></span>
+            </button>
+            <div class="best">
+              <span class="best-label">Личный рекорд</span>
+              <span class="best-value" data-best>0</span>
+            </div>
+            <div class="best best-coins">
+              <span class="best-label">Всего очков</span>
+              <span class="best-value" data-points-total>0</span>
+            </div>
+            <div class="best best-coins">
+              <span class="best-label">Монеты</span>
+              <span class="best-value" data-coins-bank>0</span>
+            </div>
+            <button class="player-chip" data-action="rename" type="button">
+              <span class="player-chip-label">Позывной</span>
+              <span class="player-chip-name" data-player-name>—</span>
+            </button>
+          </div>
         </div>
-        <button id="thirdToggle" class="toggle on">Третья форма (Past Participle): вкл</button>
+
+        <div class="menu-bottom">
+          <div class="hint-chips">
+            <span class="chip"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> линия</span>
+            <span class="chip"><kbd>W</kbd> / <kbd>↑</kbd> прыжок</span>
+            <span class="chip"><kbd>S</kbd> / <kbd>↓</kbd> скольжение</span>
+            <span class="chip chip-touch">свайпы на экране</span>
+          </div>
+          <div class="build">BUILD 1.0.0 <span>//</span> THREE.JS RENDERER</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= НАСТРОЙКИ ================= -->
+    <section class="screen" id="screen-settings" aria-label="Настройки">
+      <div class="panel settings-panel">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">SYSTEM CONFIG</span>
+            <h2>Настройки</h2>
+          </div>
+          <div class="panel-mark">◈</div>
+        </header>
+
+        <div class="settings-body">
+          <div class="settings-group">
+            <div class="group-title"><span>01</span>Аудио</div>
+            <div class="setting-row">
+              <label for="set-music">Музыка</label>
+              <input type="range" id="set-music" min="0" max="100" step="1" />
+              <output id="out-music">70</output>
+            </div>
+            <div class="setting-row">
+              <label for="set-sfx">Звуки</label>
+              <input type="range" id="set-sfx" min="0" max="100" step="1" />
+              <output id="out-sfx">80</output>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title"><span>02</span>Графика</div>
+            <div class="setting-row setting-row-block">
+              <label>Качество</label>
+              <div class="segmented" id="seg-quality">
+                <button type="button" data-quality="low">Низкое</button>
+                <button type="button" data-quality="medium">Среднее</button>
+                <button type="button" data-quality="high">Высокое</button>
+              </div>
+            </div>
+            <label class="switch-row">
+              <input type="checkbox" id="set-shadows" />
+              <span class="switch" aria-hidden="true"></span>
+              <span>Динамические тени</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" id="set-shake" />
+              <span class="switch" aria-hidden="true"></span>
+              <span>Тряска камеры</span>
+            </label>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title"><span>03</span>Управление</div>
+            <div class="control-grid">
+              <div><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd><span>смена линии</span></div>
+              <div><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd><span>прыжок</span></div>
+              <div><kbd>S</kbd> / <kbd>↓</kbd><span>скольжение</span></div>
+              <div><kbd>Esc</kbd> / <kbd>P</kbd><span>пауза</span></div>
+              <div class="control-touch">Свайпы: влево / вправо / вверх / вниз</div>
+            </div>
+          </div>
+
+          <div class="settings-group">
+            <div class="group-title"><span>04</span>Аккаунт</div>
+            <p class="settings-note">
+              Позывной: <b data-player-name>—</b>. Пароль хранится в облаке
+              в виде хэша и спрашивается при каждом входе.
+            </p>
+            <button class="btn btn-ghost btn-sm" data-action="change-password" type="button">Сменить пароль</button>
+          </div>
+        </div>
+
+        <footer class="panel-foot">
+          <button class="btn btn-ghost btn-sm" data-action="reset-best" type="button">Сбросить рекорд</button>
+          <button class="btn btn-primary btn-sm" data-action="back-menu" type="button">Назад</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= ЛИДЕРБОРДЫ ================= -->
+    <section class="screen" id="screen-records" aria-label="Лидерборды">
+      <div class="panel records-panel">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">GLOBAL NETWORK // TOP RUNNERS</span>
+            <h2>Лидерборды</h2>
+          </div>
+          <div class="panel-head-actions">
+            <button class="btn btn-ghost btn-xs" data-action="refresh-records" type="button">Обновить</button>
+            <button class="btn btn-primary btn-xs" data-action="back-menu" type="button">Назад</button>
+          </div>
+        </header>
+
+        <div class="records-me">
+          <div class="records-me-name">
+            <span class="records-me-label">Твой позывной</span>
+            <b data-player-name>—</b>
+          </div>
+          <button class="btn btn-ghost btn-xs" data-action="rename" type="button">Сменить имя</button>
+          <div class="records-me-stats">
+            <div class="me-stat">
+              <span class="records-me-label">Очки всего</span>
+              <b id="me-points" data-points-total>0</b>
+            </div>
+            <div class="me-stat">
+              <span class="records-me-label">Рекорд за забег</span>
+              <b data-best>0</b>
+            </div>
+            <div class="me-stat">
+              <span class="records-me-label">Дистанция</span>
+              <b id="me-distance">0 м</b>
+            </div>
+            <div class="me-stat">
+              <span class="records-me-label">Монеты</span>
+              <b id="me-coins" data-coins-total>0</b>
+            </div>
+            <div class="me-stat">
+              <span class="records-me-label">Чипы</span>
+              <b id="me-chips">0</b>
+            </div>
+            <div class="me-stat me-stat-rank">
+              <span class="records-me-label">Место в сети</span>
+              <b id="me-rank">—</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="records-sort" role="group" aria-label="Сортировка таблицы">
+          <span class="records-sort-label">Сортировать</span>
+          <button class="btn btn-ghost btn-xs" type="button" data-action="sort-records" data-sort="score">Очки</button>
+          <button class="btn btn-ghost btn-xs" type="button" data-action="sort-records" data-sort="record">Рекорд</button>
+          <button class="btn btn-ghost btn-xs" type="button" data-action="sort-records" data-sort="distance">Дистанция</button>
+          <button class="btn btn-ghost btn-xs" type="button" data-action="sort-records" data-sort="coins">Монеты</button>
+          <button class="btn btn-ghost btn-xs" type="button" data-action="sort-records" data-sort="chips">Чипы</button>
+        </div>
+
+        <div class="records-status" id="records-status">СИНХРОНИЗАЦИЯ…</div>
+
+        <div class="records-legend" id="records-legend">
+          <button
+            class="records-legend-toggle"
+            id="records-legend-toggle"
+            type="button"
+            data-action="toggle-role-help"
+            aria-expanded="false"
+            aria-controls="records-legend-body"
+          >
+            <span class="records-legend-icons" aria-hidden="true">🕹️ 🛠️</span>
+            <span class="records-legend-text">Что значат значки админов и разработчиков</span>
+            <span class="records-legend-tap">нажми</span>
+            <span class="records-legend-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="records-legend-body" id="records-legend-body" hidden>
+            <article class="records-legend-card">
+              <header>
+                <span class="dev-badge role-admin">🕹️</span>
+                <b>Админ</b>
+              </header>
+              <ul>
+                <li>Включает админ-панель в меню и на паузе.</li>
+                <li>На паузе: скорость, буст, щит, магнит, ×2 монеты, тряска и сброс.</li>
+                <li>Может примерить недоступный скин без покупки — профиль не меняется.</li>
+                <li>Забег с включённой панелью не попадает в лидерборды и не даёт монеты.</li>
+                <li>Не меняет глобальные лидерборды и контент.</li>
+              </ul>
+            </article>
+            <article class="records-legend-card">
+              <header>
+                <span class="dev-badge role-developer">🛠️</span>
+                <b>Разработчик</b>
+              </header>
+              <ul>
+                <li>Всё, что умеет админ; панель включена всегда.</li>
+                <li>Редактирует глобальные лидерборды: правки видны всем.</li>
+                <li>Ведёт лист обновлений и кастомные скины.</li>
+                <li>Назначает админов; разработчиков выдаёт только olegus202.</li>
+                <li>Сам решает, идёт ли забег в зачёт (по умолчанию идёт).</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div class="records-table">
+          <div class="records-head" aria-hidden="true">
+            <span>#</span>
+            <span>Игрок</span>
+            <span data-column="score">Очки</span>
+            <span data-column="record">Рекорд</span>
+            <span data-column="distance">Дист</span>
+            <span data-column="coins">Монеты</span>
+            <span data-column="chips">Чипы</span>
+          </div>
+          <div class="records-list" id="records-list"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= МАГАЗИН ================= -->
+    <section class="screen" id="screen-shop" aria-label="Магазин скинов">
+      <div class="panel shop-panel">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">WARDROBE // SKIN MARKET</span>
+            <h2>Магазин скинов</h2>
+          </div>
+          <div class="panel-head-actions">
+            <button class="btn btn-ghost btn-xs" id="skin-editor-open" data-action="edit-skins" type="button" hidden>Редактор скинов</button>
+            <div class="panel-mark">◈</div>
+          </div>
+        </header>
+
+        <div class="shop-balance">
+          <div class="shop-balance-main">
+            <span class="shop-balance-label">Баланс</span>
+            <b id="shop-bank" data-coins-bank>0</b>
+            <span class="shop-balance-unit">монет</span>
+          </div>
+          <div class="shop-balance-side">
+            <span class="records-me-label">Накоплено всего</span>
+            <b id="shop-total" data-coins-total>0</b>
+          </div>
+          <div class="shop-balance-side">
+            <span class="records-me-label">Потрачено</span>
+            <b id="shop-spent">0</b>
+          </div>
+          <p class="shop-note">
+            Монеты копятся в аккаунте с каждым забегом и не убывают от покупок
+            в таблице рекордов: там видно накопленное, а не остаток.
+          </p>
+        </div>
+
+        <div class="shop-grid" id="shop-grid"></div>
+
+        <footer class="panel-foot">
+          <button class="btn btn-primary btn-sm" data-action="back-menu" type="button">Назад</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= ОБНОВЛЕНИЯ ================= -->
+    <section class="screen" id="screen-changelog" aria-label="Лист изменений">
+      <div class="panel changelog-panel">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker" id="changelog-kicker">SYSTEM LOG // VERSION 1.0</span>
+            <h2>Лист изменений</h2>
+          </div>
+          <div class="panel-head-actions">
+            <button class="btn btn-ghost btn-xs" id="changelog-edit" data-action="edit-changelog" type="button" hidden>Редактировать</button>
+            <div class="panel-mark">◈</div>
+          </div>
+        </header>
+
+        <div class="changelog-version" id="changelog-version">
+          <span class="changelog-version-label" id="changelog-version-label">Версия</span>
+          <b id="changelog-version-value">1.0.0</b>
+        </div>
+
+        <div class="changelog-group">
+          <div class="changelog-group-title">Добавлено</div>
+          <div class="changelog-list" id="changelog-list"></div>
+        </div>
+
+        <footer class="panel-foot">
+          <span></span>
+          <button class="btn btn-primary btn-sm" data-action="back-menu" type="button">Назад</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= HUD ================= -->
+    <section class="screen" id="screen-hud" aria-label="Интерфейс игры">
+      <div class="hud-top">
+        <div class="hud-score">
+          <span class="hud-label">Счёт</span>
+          <span class="hud-value" id="hud-score">0</span>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-dist"><span id="hud-dist">0</span> м</div>
+          <div class="speedbar"><i id="speedbar"></i><b>Скорость</b></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-police" id="hud-police" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 17h14M7 17v-3a5 5 0 0 1 10 0v3M12 4v2M4.5 7.5 6 9M19.5 7.5 18 9"/>
+            </svg>
+            <span>ПОЛИЦИЯ</span>
+          </div>
+          <div class="hud-shield" id="hud-shield" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.6v5.3c0 4.6-3 7.7-7 9.7-4-2-7-5.1-7-9.7V5.6z"/></svg>
+            <span class="shield-label">ЩИТ</span>
+          </div>
+          <div class="hud-boost" id="hud-boost" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 12l6-6 6 6"/></svg>
+            <span class="boost-label">×2</span>
+            <i class="boost-bar"><b id="boost-bar"></b></i>
+          </div>
+          <div class="hud-boost hud-magnet" id="hud-magnet" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/></svg>
+            <span class="boost-label">МАГНИТ</span>
+            <i class="boost-bar"><b id="magnet-bar"></b></i>
+          </div>
+          <div class="hud-boost hud-double" id="hud-double" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z"/></svg>
+            <span class="boost-label">×2 МОНЕТЫ</span>
+            <i class="boost-bar"><b id="double-bar"></b></i>
+          </div>
+          <div class="hud-coins">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 12 12 22 3 12Z"/></svg>
+            <span id="hud-coins">0</span>
+          </div>
+          <button class="icon-btn" type="button" data-action="pause" aria-label="Пауза">
+            <span></span><span></span>
+          </button>
+        </div>
       </div>
 
-      <div class="menu">
-        <button id="part1">Часть 1</button>
-        <button id="part2">Часть 2</button>
-        <button id="partAll">Сразу все</button>
-      </div>
+      <div class="hud-toast" id="hud-toast"></div>
 
-      <div class="menu">
-        <button id="modulesBtn">Тренировка модулей&nbsp;↗</button>
+      <div class="hud-hint" id="hud-hint">
+        <span><kbd>A</kbd><kbd>D</kbd> линия</span>
+        <span><kbd>W</kbd> прыжок</span>
+        <span><kbd>S</kbd> скольжение</span>
+        <span class="hint-swipe">или свайпай</span>
+      </div>
+    </section>
+
+    <!-- ================= ПАУЗА ================= -->
+    <section class="screen" id="screen-pause" aria-label="Пауза">
+      <div class="panel compact">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">SIMULATION FROZEN</span>
+            <h2>Пауза</h2>
+          </div>
+        </header>
+        <p class="panel-text">Соберись. Система уже ищет тебя.</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary" data-action="resume" type="button">Продолжить</button>
+          <button class="btn" data-action="restart" type="button">Заново</button>
+          <button class="btn btn-ghost" data-action="to-menu" type="button">В меню</button>
+          <button class="btn btn-admin" data-action="open-admin" type="button" hidden>🕹️ Админ-панель</button>
+        </div>
+        <div class="panel-foot-note">Esc — продолжить</div>
+      </div>
+    </section>
+
+    <!-- ================= ВЫБОР НА 3000 ================= -->
+    <section class="screen" id="screen-choice" aria-label="Критическое решение">
+      <div class="panel compact choice-panel">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">PROTOCOL-7 // CRITICAL DECISION</span>
+            <h2>Нажать кнопку?</h2>
+          </div>
+          <div class="panel-mark">☢</div>
+        </header>
+
+        <p class="panel-text">
+          Система вывела на экран красную кнопку. Один запуск — и сектор перестанет существовать.
+        </p>
+
+        <div class="choice-score">
+          <span>Текущий счёт</span>
+          <b id="choice-score">3 000</b>
+        </div>
+
+        <div class="choice-warning"><i></i> решение необратимо</div>
+
+        <div class="panel-actions choice-actions">
+          <button class="btn btn-danger" data-action="nuke" type="button">
+            <span class="btn-index">01</span><span>Да</span>
+          </button>
+          <button class="btn" data-action="decline-nuke" type="button">
+            <span class="btn-index">02</span><span>Нет</span>
+          </button>
+        </div>
+
+        <div class="panel-foot-note">«Нет» — беги дальше. На 5000 очков выедет кибер-полиция.</div>
+      </div>
+    </section>
+
+    <!-- ================= КОНЕЦ ИГРЫ ================= -->
+    <section class="screen" id="screen-gameover" aria-label="Конец игры">
+      <div class="panel over-panel">
+        <div class="over-kicker" id="over-kicker">CONNECTION LOST // ENDING 01 OF 03</div>
+        <h2 class="over-title" id="over-title">ТЕБЯ ПОЙМАЛИ</h2>
+        <p class="over-note" id="over-note">Ты врезался на скорости. Система забрала тебя.</p>
+
+        <div class="over-stats">
+          <div class="stat stat-main">
+            <span class="stat-label">Счёт</span>
+            <span class="stat-value" id="over-score">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Дистанция</span>
+            <span class="stat-value"><span id="over-dist">0</span><small> м</small></span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Чипы</span>
+            <span class="stat-value" id="over-coins">0</span>
+          </div>
+        </div>
+
+        <div class="over-best">
+          <span class="best-label">Рекорд</span>
+          <span class="best-value" id="over-best">0</span>
+          <span class="new-record" id="new-record">НОВЫЙ РЕКОРД</span>
+        </div>
+
+        <div class="over-online" id="over-online" hidden>
+          <span id="over-online-text">Результат отправлен в сеть</span>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" data-action="restart" type="button">Ещё раз</button>
+          <button class="btn" data-action="records" type="button">Лидерборды</button>
+          <button class="btn" data-action="shop" type="button">Магазин</button>
+          <button class="btn btn-ghost" data-action="to-menu" type="button">В меню</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ИМЯ ИГРОКА ================= -->
+    <div class="modal" id="name-modal" hidden>
+      <div class="panel compact name-panel" role="dialog" aria-modal="true" aria-labelledby="name-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">IDENTIFICATION // NEO-CITY NET</span>
+            <h2 id="name-title">Позывной</h2>
+          </div>
+          <div class="panel-mark">◈</div>
+        </header>
+
+        <p class="panel-text">Под этим именем ты попадёшь в общую таблицу рекордов.</p>
+
+        <div class="name-field">
+          <input
+            id="name-input"
+            type="text"
+            maxlength="16"
+            autocomplete="nickname"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Например, НЕО_2087"
+            aria-label="Позывной"
+          />
+          <span class="name-count"><b id="name-count">0</b>/16</span>
+        </div>
+        <div class="name-error" id="name-error">Нужно 2–16 символов</div>
+        <div class="name-hint">Имя видно другим игрокам. Сменить можно в разделе «Лидерборды».</div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="name-save" data-action="save-name" type="button" disabled>Продолжить</button>
+          <button class="btn btn-ghost" id="name-cancel" data-action="close-name" type="button">Отмена</button>
+        </div>
       </div>
     </div>
 
-    <!-- Квиз -->
-    <div id="quiz" class="hidden">
-      <h1>Неправильные глаголы</h1>
-      <div class="hint" id="quizHint">Заполни остальные формы.</div>
-      <div class="progress" id="progress"></div>
-      <div class="prompt" id="prompt"></div>
+    <!-- ================= ПАРОЛЬ АККАУНТА ================= -->
+    <div class="modal" id="account-modal" hidden>
+      <div class="panel compact account-panel" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker" id="account-kicker">ACCOUNT // CLOUD SYNC</span>
+            <h2 id="account-title">Вход в аккаунт</h2>
+          </div>
+          <div class="panel-mark">◈</div>
+        </header>
 
-      <div class="label" id="l1">Форма</div>
-      <input id="i1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p class="panel-text" id="account-text">Аккаунт защищён паролем.</p>
 
-      <div class="label" id="l2">Форма</div>
-      <input id="i2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div class="account-field" data-field="old" hidden>
+          <label for="account-old">Текущий пароль</label>
+          <div class="account-input">
+            <input id="account-old" type="password" maxlength="64" autocomplete="current-password" />
+            <button class="account-eye" type="button" data-action="toggle-password" data-target="account-old"
+              aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="account-field" data-field="pass">
+          <label for="account-pass" id="account-pass-label">Пароль</label>
+          <div class="account-input">
+            <input id="account-pass" type="password" maxlength="64" autocomplete="current-password" />
+            <button class="account-eye" type="button" data-action="toggle-password" data-target="account-pass"
+              aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="account-field" data-field="repeat" hidden>
+          <label for="account-repeat">Повторите пароль</label>
+          <div class="account-input">
+            <input id="account-repeat" type="password" maxlength="64" autocomplete="new-password" />
+            <button class="account-eye" type="button" data-action="toggle-password" data-target="account-repeat"
+              aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
 
-      <div class="label" id="l3">Форма</div>
-      <input id="i3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <div class="name-error" id="account-error">Неверный пароль</div>
+        <div class="name-hint" id="account-hint">Пароль хранится в облаке в виде хэша.</div>
 
-      <button id="btn">Проверить</button>
-
-      <div class="result" id="result"></div>
-      <div class="score" id="score"></div>
-    </div>
-
-    <!-- Результаты -->
-    <div id="finalScreen" class="final hidden">
-      <h1>Результат</h1>
-      <div class="big" id="finalScore"></div>
-      <div class="msg" id="finalMsg"></div>
-      <button id="restart">Начать заново</button>
-      <div class="table-wrap">
-        <table>
-          <colgroup>
-            <col class="c1" id="col1"><col class="c2" id="col2"><col class="c3" id="col3"><col class="c4" id="col4">
-          </colgroup>
-          <thead>
-            <tr>
-              <th>Инфинитив</th>
-              <th>Past Simple</th>
-              <th id="thPP">Past Participle</th>
-              <th>Перевод</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="account-submit" data-action="account-submit" type="button">Войти</button>
+          <button class="btn btn-ghost" id="account-alt" data-action="account-alt" type="button">Другое имя</button>
+          <button class="btn btn-ghost" id="account-cancel" data-action="account-cancel" type="button" hidden>Отмена</button>
+        </div>
       </div>
     </div>
+
+    <!-- ================= РЕДАКТОР ОБНОВЛЕНИЙ ================= -->
+    <div class="modal" id="changelog-editor" hidden>
+      <div class="panel editor-panel" role="dialog" aria-modal="true" aria-labelledby="changelog-editor-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">DEV TOOLS // CONTENT</span>
+            <h2 id="changelog-editor-title">Редактор обновлений</h2>
+          </div>
+          <div class="panel-mark">🛠️</div>
+        </header>
+
+        <div class="editor-scroll">
+          <div class="editor-section">
+            <div class="editor-section-title">Панель версии</div>
+            <div class="editor-grid">
+              <label class="editor-field"><span>Подпись</span><input id="ce-version-label" maxlength="24" /></label>
+              <label class="editor-field"><span>Значение</span><input id="ce-version-value" maxlength="32" /></label>
+              <label class="editor-field"><span>Фон</span><input id="ce-version-bg" type="color" /></label>
+              <label class="editor-field"><span>Текст</span><input id="ce-version-color" type="color" /></label>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <div class="editor-section-title">Плитки новостей</div>
+            <label class="editor-search">
+              <span>Поиск по вкладке</span>
+              <input id="ce-search" type="search" placeholder="Заголовок или текст…" autocomplete="off" />
+            </label>
+            <div class="editor-items" id="ce-items"></div>
+            <button class="btn btn-ghost btn-xs" data-action="ce-add" type="button">+ Добавить плитку</button>
+          </div>
+
+          <div class="name-error" id="ce-error">Не удалось сохранить</div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="ce-save" data-action="ce-save" type="button">Сохранить</button>
+          <button class="btn btn-ghost" data-action="ce-cancel" type="button">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= РЕДАКТОР СКИНОВ ================= -->
+    <div class="modal" id="skin-editor" hidden>
+      <div class="panel editor-panel" role="dialog" aria-modal="true" aria-labelledby="skin-editor-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">DEV TOOLS // SKINS</span>
+            <h2 id="skin-editor-title">Редактор скинов</h2>
+          </div>
+          <div class="panel-mark">🛠️</div>
+        </header>
+
+        <div class="editor-scroll">
+          <div class="editor-section">
+            <div class="editor-section-title">Кастомные скины</div>
+            <label class="editor-search">
+              <span>Поиск по вкладке</span>
+              <input id="se-search" type="search" placeholder="Название или id скина…" autocomplete="off" />
+            </label>
+            <div class="editor-skins" id="se-list"></div>
+            <button class="btn btn-ghost btn-xs" data-action="se-new" type="button">+ Новый скин</button>
+          </div>
+
+          <div class="editor-section">
+            <div class="editor-section-title" id="se-form-title">Новый скин</div>
+            <div id="se-form"></div>
+          </div>
+
+          <div class="name-error" id="se-error">Не удалось сохранить</div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="se-save" data-action="se-save" type="button">Сохранить</button>
+          <button class="btn btn-ghost" data-action="se-close" type="button">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= АДМИН-ПАНЕЛЬ ================= -->
+    <div class="modal" id="admin-panel" hidden>
+      <div class="panel editor-panel admin-panel" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker" id="admin-kicker">ADMIN CONSOLE // ROLE</span>
+            <h2 id="admin-title">Админ-панель</h2>
+          </div>
+          <div class="panel-mark" id="admin-role-mark">🕹️</div>
+        </header>
+
+        <div class="admin-role-line" id="admin-role-line"></div>
+
+        <div class="editor-scroll">
+          <div class="editor-section">
+            <div class="editor-section-title">Режим</div>
+            <label class="switch-row admin-enable-row">
+              <input type="checkbox" id="admin-enabled" />
+              <span class="switch" aria-hidden="true"></span>
+              <span id="admin-enable-label">Включить админ-панель</span>
+            </label>
+            <p class="editor-note" id="admin-mode-note"></p>
+          </div>
+
+          <div class="editor-section" id="admin-pause-section">
+            <div class="editor-section-title">Забавное на паузе</div>
+            <p class="editor-note" id="admin-pause-note"></p>
+            <label class="admin-range">
+              <span>Скорость <output id="admin-speed-out">×1.0</output></span>
+              <input type="range" id="admin-speed" min="0.5" max="2.5" step="0.1" value="1" />
+            </label>
+            <div class="admin-score-row">
+              <label for="admin-score">Текущие очки</label>
+              <input
+                id="admin-score"
+                type="number"
+                min="0"
+                step="100"
+                value="0"
+                inputmode="numeric"
+                autocomplete="off"
+              />
+              <button
+                class="btn btn-ghost btn-xs"
+                type="button"
+                data-action="admin-score-apply"
+                data-admin-power
+              >
+                Применить
+              </button>
+            </div>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-boost" data-admin-power>⚡ Буст</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-shield" data-admin-power>🛡 Щит</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-magnet" data-admin-power>🧲 Магнит</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-double" data-admin-power>×2 Монеты</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-shake" data-admin-power>💥 Тряска</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-reset" data-admin-power>Сброс</button>
+            </div>
+          </div>
+
+          <div class="editor-section">
+            <div class="editor-section-title">Скины</div>
+            <p class="editor-note">
+              В магазине у недоступных скинов появится кнопка «🕹️ АДМИН»: скин надевается
+              без покупки и не меняет профиль.
+            </p>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-open-shop">Открыть магазин</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-skin-clear">Снять админ-скин</button>
+            </div>
+          </div>
+
+          <div class="editor-section" id="admin-dev-section">
+            <div class="editor-section-title">Разработчик</div>
+            <label class="switch-row">
+              <input type="checkbox" id="admin-run-counts" checked />
+              <span class="switch" aria-hidden="true"></span>
+              <span>Текущий и следующие забеги идут в зачёт</span>
+            </label>
+            <p class="editor-note">
+              Снимите галочку, чтобы тестировать читы без записи в лидерборды.
+              У админа зачёт отключается автоматически, пока панель включена.
+            </p>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="open-leaderboard-editor">Редактор лидербордов</button>
+              <button class="btn btn-ghost btn-xs" id="admin-requests-btn" type="button" data-action="open-requests" hidden>📨 Заявки в команду</button>
+            </div>
+          </div>
+
+          <div class="editor-section" id="admin-moderation-section" hidden>
+            <div class="editor-section-title">Модерация игроков</div>
+            <p class="editor-note">
+              Переименование переносит аккаунт и рекорды на новый позывной
+              (пароль остаётся прежним). Предупреждение игрок увидит один раз,
+              бан блокирует запуск забега и отправку результатов. Доступно
+              только с аккаунта <b>olegus202</b>.
+            </p>
+            <label class="editor-field">
+              <span>Позывной игрока</span>
+              <input
+                id="admin-mod-player"
+                type="text"
+                list="admin-mod-names"
+                placeholder="Ник из таблицы…"
+                autocomplete="off"
+              />
+              <datalist id="admin-mod-names"></datalist>
+            </label>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-check">Проверить</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-refresh">Обновить список</button>
+            </div>
+            <div class="le-status" id="admin-mod-status"></div>
+            <label class="editor-field">
+              <span>Новый позывной</span>
+              <input
+                id="admin-mod-rename"
+                type="text"
+                placeholder="Новое имя"
+                autocomplete="off"
+              />
+            </label>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-rename">Переименовать</button>
+            </div>
+            <label class="editor-field">
+              <span>Текст предупреждения / бана</span>
+              <textarea
+                id="admin-mod-text"
+                rows="3"
+                placeholder="Текст, который увидит игрок"
+              ></textarea>
+            </label>
+            <div class="admin-actions">
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-warn">⚠ Предупредить</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-ban">⛔ Забанить</button>
+              <button class="btn btn-ghost btn-xs" type="button" data-action="admin-mod-unban">✅ Разбанить</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="close-admin">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= РЕДАКТОР ЛИДЕРБОРДОВ ================= -->
+    <div class="modal" id="leaderboard-editor" hidden>
+      <div class="panel editor-panel leaderboard-editor-panel" role="dialog" aria-modal="true" aria-labelledby="le-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">DEV TOOLS // GLOBAL RANKING</span>
+            <h2 id="le-title">Лидерборды</h2>
+          </div>
+          <div class="panel-mark">🛠️</div>
+        </header>
+
+        <div class="editor-scroll">
+          <p class="editor-note">
+            Правки сохраняются в <code>content/leaderboard</code> и накладываются
+            поверх таблицы у всех игроков. Сами строки <code>scores</code> не
+            перезаписываются, поэтому обычные правила Firebase остаются строгими.
+          </p>
+          <div class="editor-section">
+            <div class="editor-section-title">Строки</div>
+            <label class="editor-search">
+              <span>Поиск по вкладке</span>
+              <input id="le-search" type="search" placeholder="Ник игрока…" autocomplete="off" />
+            </label>
+            <div class="le-list" id="le-list"></div>
+            <div class="le-status" id="le-status"></div>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-action="le-refresh">Обновить</button>
+          <button class="btn btn-primary btn-sm" type="button" data-action="le-close">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ЗАЯВКА В КОМАНДУ ================= -->
+    <div class="modal" id="apply-modal" hidden>
+      <div class="panel name-panel" role="dialog" aria-modal="true" aria-labelledby="apply-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">RECRUITMENT // REQUEST</span>
+            <h2 id="apply-title">Заявка в команду</h2>
+          </div>
+          <div class="panel-mark">📨</div>
+        </header>
+
+        <p class="panel-text">
+          Заявку увидит только <b>olegus202</b>. В заголовке будет твой позывной —
+          <b data-player-name>—</b>.
+        </p>
+
+        <label class="apply-field">
+          <span>Кем хочешь стать</span>
+          <select id="apply-role">
+            <option value="admin">🕹️ Админ</option>
+            <option value="developer">🛠️ Разработчик</option>
+          </select>
+        </label>
+
+        <label class="apply-field">
+          <span>Сообщение</span>
+          <textarea
+            id="apply-text"
+            rows="8"
+            placeholder="Расскажи, чем можешь помочь проекту. Ограничения на длину текста нет."
+          ></textarea>
+        </label>
+
+        <p class="editor-note">
+          Текст можно писать любой длины. Повторная отправка заменит предыдущую заявку.
+        </p>
+        <div class="name-error" id="apply-error">Не удалось отправить</div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" id="apply-send" data-action="apply-send" type="button">Отправить заявку</button>
+          <button class="btn btn-ghost" data-action="apply-cancel" type="button">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ВХОДЯЩИЕ ЗАЯВКИ (olegus202) ================= -->
+    <div class="modal" id="requests-modal" hidden>
+      <div class="panel editor-panel" role="dialog" aria-modal="true" aria-labelledby="rq-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">RECRUITMENT // INBOX</span>
+            <h2 id="rq-title">Заявки в команду</h2>
+          </div>
+          <div class="panel-mark">📨</div>
+        </header>
+
+        <div class="editor-scroll">
+          <p class="editor-note">
+            Заявки хранятся в <code>content/requests</code>. «Принять» сразу выдаёт
+            выбранный ранг, «Отклонить» удаляет заявку без изменений.
+          </p>
+          <div class="rq-list" id="rq-list"></div>
+          <div class="le-status" id="rq-status"></div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-ghost btn-sm" type="button" data-action="rq-refresh">Обновить</button>
+          <button class="btn btn-primary btn-sm" type="button" data-action="rq-close">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ОТЗЫВЫ И ЗАЯВКИ: ВЫБОР ================= -->
+    <div class="modal" id="feedback-modal" hidden>
+      <div class="panel name-panel" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">COMMUNITY // FEEDBACK</span>
+            <h2 id="fb-title">Отзывы &amp; заявки</h2>
+          </div>
+          <div class="panel-mark">💬</div>
+        </header>
+
+        <p class="panel-text">Что тебя интересует?</p>
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="open-reviews">📝 Отзывы</button>
+          <button class="btn" type="button" data-action="open-apply">📨 Написать заявку</button>
+          <button class="btn btn-ghost" type="button" data-action="close-feedback">Назад</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ОТЗЫВЫ ================= -->
+    <div class="modal" id="reviews-modal" hidden>
+      <div class="panel editor-panel reviews-panel" role="dialog" aria-modal="true" aria-labelledby="rv-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker">COMMUNITY // REVIEWS</span>
+            <h2 id="rv-title">Отзывы игроков</h2>
+          </div>
+          <div class="panel-mark">📝</div>
+        </header>
+
+        <div class="editor-scroll">
+          <label class="apply-field">
+            <span>Твой отзыв</span>
+            <textarea
+              id="review-text"
+              rows="4"
+              maxlength="4000"
+              placeholder="Что понравилось, что стоит улучшить…"
+            ></textarea>
+          </label>
+          <div class="admin-actions">
+            <button class="btn btn-primary btn-xs" id="review-send" type="button" data-action="review-send">Отправить</button>
+            <button class="btn btn-ghost btn-xs" type="button" data-action="reviews-refresh">Обновить</button>
+          </div>
+          <div class="reviews-list" id="reviews-list"></div>
+          <div class="le-status" id="reviews-status"></div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-action="close-reviews">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= СООБЩЕНИЕ (ПРЕДУПРЕЖДЕНИЕ / БАН) ================= -->
+    <div class="modal" id="notice-modal" hidden>
+      <div class="panel name-panel" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+        <header class="panel-head">
+          <div>
+            <span class="panel-kicker" id="notice-kicker">SYSTEM // NOTICE</span>
+            <h2 id="notice-title">Сообщение</h2>
+          </div>
+          <div class="panel-mark" id="notice-mark">⚠</div>
+        </header>
+
+        <p class="panel-text notice-text" id="notice-text"></p>
+
+        <div class="panel-actions">
+          <button class="btn btn-primary" type="button" data-action="close-notice">Понятно</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-global" id="toast-global"></div>
   </div>
 
-  <script>
-    // [инфинитив, [past simple], [past participle], перевод]
-    // Перевод можно задавать массивом вариантов или одной строкой — оба формата работают.
-    const verbs = [
-      ["begin",  ["began"],            ["begun"],            ["начинать","начать","приступать","браться за что-либо"]],
-      ["blow",   ["blew"],             ["blown"],            ["дуть","подуть","развевать ветром","сдувать"]],
-      ["build",  ["built"],            ["built"],            ["строить","построить","возводить","создавать"]],
-      ["buy",    ["bought"],           ["bought"],           ["покупать","купить","приобретать","закупать"]],
-      ["choose", ["chose"],            ["chosen"],           ["выбирать","выбрать","отбирать","предпочитать"]],
-      ["cost",   ["cost"],             ["cost"],             ["стоить","обходиться","оцениваться в","иметь цену"]],
-      ["cut",    ["cut"],              ["cut"],              ["резать","отрезать","нарезать","сокращать","урезать"]],
-      ["draw",   ["drew"],             ["drawn"],            ["рисовать","нарисовать","чертить","притягивать внимание"]],
-      ["drive",  ["drove"],            ["driven"],           ["водить","водить машину","управлять","гнать"]],
-      ["fall",   ["fell"],             ["fallen"],           ["падать","упасть","снижаться","опускаться"]],
-      ["freeze", ["froze"],            ["frozen"],           ["замерзать","замёрзнуть","мёрзнуть","замораживать"]],
-      ["give",   ["gave"],             ["given"],            ["давать","дать","дарить","предоставлять"]],
-      ["hear",   ["heard"],            ["heard"],            ["слышать","услышать","узнавать","быть в курсе"]],
-      ["keep",   ["kept"],             ["kept"],             ["хранить","держать","сохранять","продолжать делать"]],
-      ["learn",  ["learned","learnt"], ["learned","learnt"], ["учиться","выучить","осваивать","узнавать новое"]],
-      ["lose",   ["lost"],             ["lost"],             ["терять","потерять","проигрывать","утрачивать"]],
-      ["mean",   ["meant"],            ["meant"],            ["подразумевать","значить","означать","иметь в виду","иметь ввиду","намереваться"]],
-      ["pay",    ["paid"],             ["paid"],             ["платить","заплатить","оплачивать","рассчитываться"]],
-      ["read",   ["read"],             ["read"],             ["читать","прочитать","изучать текст","интерпретировать"]],
-      ["say",    ["said"],             ["said"],             ["сказать","говорить","произнести","заявить"]],
-      ["sell",   ["sold"],             ["sold"],             ["продавать","продать","сбывать","реализовывать"]],
-      ["set",    ["set"],              ["set"],              ["устанавливать","настраивать","задавать","ставить"]],
-      ["speak",  ["spoke"],            ["spoken"],           ["разговаривать","беседовать","говорить","выступать"]],
-      ["spend",  ["spent"],            ["spent"],            ["тратить","потратить","проводить время","расходовать"]],
-      ["take",   ["took"],             ["taken"],            ["брать","взять","принимать","занимать время"]],
-      ["wake",   ["woke"],             ["woken"],            ["просыпаться","проснуться","будить","пробуждать"]],
-      ["write",  ["wrote"],            ["written"],          ["писать","написать","составлять","записывать"]],
-      ["become", ["became"],           ["become"],           ["становиться","стать","превращаться","делаться"]],
-      ["bring",  ["brought"],          ["brought"],          ["приносить","принести","приводить","доставлять"]],
-      ["burn",   ["burned","burnt"],   ["burned","burnt"],   ["гореть","жечь","сжигать","обжигать","перегорать"]],
-      ["catch",  ["caught"],           ["caught"],           ["ловить","поймать","успеть на транспорт","заразиться"]],
-      ["come",   ["came"],             ["come"],             ["приходить","прийти","приезжать","наступать о времени"]],
-      ["can",    ["could"],            ["been able to","can","-"],["мочь","уметь","сметь","быть в состоянии"]],
-      ["do",     ["did"],              ["done"],             ["делать","выполнять","заниматься","справляться"]],
-      ["drink",  ["drank"],            ["drunk"],            ["пить","выпить","распивать","употреблять напитки"]],
-      ["eat",    ["ate"],              ["eaten"],            ["есть","съесть","кушать","поглощать пищу"]],
-      ["feed",   ["fed"],              ["fed"],              ["кормить","накормить","питать","подавать топливо"]],
-      ["find",   ["found"],            ["found"],            ["находить","найти","искать","обнаруживать","считать мнение"]],
-      ["get",    ["got"],              ["got","gotten"],     ["получать","получить","доставать","становиться"]],
-      ["go",     ["went"],             ["gone"],             ["идти","ехать","пойти","поехать","уходить"]],
-      ["hide",   ["hid"],              ["hidden"],           ["прятать","прятаться","спрятать","скрывать"]],
-      ["know",   ["knew"],             ["known"],            ["знать","быть знакомым","уметь","распознавать"]],
-      ["light",  ["lit","lighted"],    ["lit","lighted"],    ["зажигать","освещать","поджигать","вспыхивать"]],
-      ["make",   ["made"],             ["made"],             ["изготавливать","создавать","производить","делать","заставлять"]],
-      ["meet",   ["met"],              ["met"],              ["встречать","встречаться","встретиться","знакомиться"]],
-      ["put",    ["put"],              ["put"],              ["класть","ставить","положить","помещать"]],
-      ["run",    ["ran"],              ["run"],              ["бежать","бегать","убежать","управлять бизнесом"]],
-      ["see",    ["saw"],              ["seen"],             ["видеть","увидеть","понимать","встречаться"]],
-      ["send",   ["sent"],             ["sent"],             ["посылать","отправлять","отправить","направлять","передавать"]],
-      ["sleep",  ["slept"],            ["slept"],            ["спать","заснуть","ночевать","дремать"]],
-      ["spell",  ["spelled","spelt"],  ["spelled","spelt"],  ["писать по буквам","произносить по буквам","называть","называть по буквам"]],
-      ["swim",   ["swam"],             ["swum"],             ["плавать","поплавать","переплывать","купаться"]],
-      ["teach",  ["taught"],           ["taught"],           ["учить","преподавать","обучать","наставлять"]],
-      ["wear",   ["wore"],             ["worn"],             ["носить","надевать","изнашивать","носиться о ткани"]]
-    ];
+  <div id="fade" aria-hidden="true"></div>
+  <div id="nuke-flash" aria-hidden="true"></div>
 
-    // Часть 2 — глаголы с картинки, которых нет в части 1
-    const verbs2 = [
-      ["be",         ["was","were","was/were"], ["been"],                 ["быть","являться","находиться","существовать"]],
-      ["bear",       ["bore"],                  ["born","borne"],         ["нести","выносить","терпеть","рождать"]],
-      ["beat",       ["beat"],                  ["beaten"],               ["бить","побить","избивать","побеждать","отбивать мясо"]],
-      ["bite",       ["bit"],                   ["bitten"],               ["кусать","укусить","жалить","клевать о рыбе"]],
-      ["break",      ["broke"],                 ["broken"],               ["ломать","сломать","разбивать","разбить","прерывать"]],
-      ["burst",      ["burst"],                 ["burst"],                ["взрываться","взорваться","разрываться","хлынуть потоком"]],
-      ["deal",       ["dealt"],                 ["dealt"],                ["иметь дело","разбираться","раздавать карты","торговать"]],
-      ["dig",        ["dug"],                   ["dug"],                  ["копать","выкопать","рыть","раскапывать"]],
-      ["dream",      ["dreamt","dreamed"],      ["dreamt","dreamed"],     ["мечтать","сниться","грезить","воображать"]],
-      ["feel",       ["felt"],                  ["felt"],                 ["чувствовать","почувствовать","ощущать","трогать"]],
-      ["fight",      ["fought"],                ["fought"],               ["сражаться","бороться","драться","отстаивать"]],
-      ["fly",        ["flew"],                  ["flown"],                ["летать","лететь","полететь","развеваться о флаге"]],
-      ["forbid",     ["forbade"],               ["forbidden"],            ["запрещать","запретить","не позволять","воспрещать"]],
-      ["forget",     ["forgot"],                ["forgotten"],            ["забывать","забыть","не помнить","выпускать из памяти"]],
-      ["forgive",    ["forgave"],               ["forgiven"],             ["прощать","простить","отпускать вину","снисходить"]],
-      ["grow",       ["grew"],                  ["grown"],                ["расти","вырастать","выращивать","увеличиваться"]],
-      ["have",       ["had"],                   ["had"],                  ["иметь","обладать","владеть"]],
-      ["hit",        ["hit"],                   ["hit"],                  ["ударять","ударить","бить","попадать в цель"]],
-      ["hold",       ["held"],                  ["held"],                 ["держать в руках","держать","проводить мероприятие","удерживать"]],
-      ["hurt",       ["hurt"],                  ["hurt"],                 ["повредить","причинять боль","болеть","обижать"]],
-      ["lead",       ["led"],                   ["led"],                  ["вести","возглавлять","руководить","приводить к результату"]],
-      ["leave",      ["left"],                  ["left"],                 ["оставлять","оставить","покидать","покинуть","уезжать"]],
-      ["lend",       ["lent"],                  ["lent"],                 ["одалживать","одолжить","давать взаймы","предоставлять"]],
-      ["let",        ["let"],                   ["let"],                  ["позволять","позволить","разрешать","сдавать в аренду"]],
-      ["lie",        ["lay"],                   ["lain"],                 ["лежать","располагаться","лгать","быть неверным"]],
-      ["ride",       ["rode"],                  ["ridden"],               ["ехать верхом","ездить верхом","кататься","управлять транспортом"]],
-      ["ring",       ["rang"],                  ["rung"],                 ["звонить","прозвонить","звенеть","звучать"]],
-      ["rise",       ["rose"],                  ["risen"],                ["подниматься","подняться","вставать","возрастать"]],
-      ["sew",        ["sewed"],                 ["sewn","sewed"],         ["шить","сшить","пришивать","зашивать"]],
-      ["shake",      ["shook"],                 ["shaken"],               ["трясти","потрясать","встряхивать","пожимать руку"]],
-      ["shine",      ["shone"],                 ["shone"],                ["светить","сиять","блестеть","полировать"]],
-      ["shoot",      ["shot"],                  ["shot"],                 ["стрелять","выстрелить","снимать видео","бросать"]],
-      ["show",       ["showed"],                ["shown"],                ["показывать","показать","демонстрировать","проявлять"]],
-      ["shut",       ["shut"],                  ["shut"],                 ["закрывать","закрыть","затворять","прекращать работу"]],
-      ["sing",       ["sang"],                  ["sung"],                 ["петь","спеть","напевать","звучать мелодично"]],
-      ["sit",        ["sat"],                   ["sat"],                  ["сидеть","сесть","позировать","оставаться на месте"]],
-      ["smell",      ["smelled","smelt"],       ["smelled","smelt"],      ["пахнуть","нюхать","чуять","ощущать запах"]],
-      ["stand",      ["stood"],                 ["stood"],                ["стоять","выдерживать","терпеть","быть расположенным"]],
-      ["steal",      ["stole"],                 ["stolen"],               ["воровать","украсть","похищать","делать незаметно"]],
-      ["stick",      ["stuck"],                 ["stuck"],                ["приклеиваться","приклеиться","приклеить","втыкать"]],
-      ["sting",      ["stung"],                 ["stung"],                ["жалить","ужалить","щипать о глазах","жечь"]],
-      ["sweep",      ["swept"],                 ["swept"],                ["мести","подметать","сметать","проноситься"]],
-      ["tear",       ["tore"],                  ["torn"],                 ["рвать","разрывать","порвать","отрывать"]],
-      ["tell",       ["told"],                  ["told"],                 ["рассказывать","рассказать","сообщать","говорить"]],
-      ["think",      ["thought"],               ["thought"],              ["думать","подумать","считать мнение","размышлять"]],
-      ["understand", ["understood"],            ["understood"],           ["понимать","понять","осмысливать","разбираться"]],
-      ["win",        ["won"],                   ["won"],                  ["выигрывать","выиграть","побеждать","добиваться"]]
-    ];
+  <div id="loading">
+    <div class="loader-ring"></div>
+    <div class="loader-text">ИНИЦИАЛИЗАЦИЯ СИСТЕМЫ</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
 
-    const parts = [
-      verbs,                  // Часть 1
-      verbs2,                 // Часть 2
-      verbs.concat(verbs2)    // Сразу все
-    ];
-
-    // Безопасные обращения к переводу: работает и с массивом, и со строкой
-    function translation(v) {
-      return Array.isArray(v[3]) ? v[3] : [v[3]];
-    }
-    function firstTranslation(v) {
-      return translation(v)[0];
-    }
-
-    // ===== Настройки =====
-    let modeSetting = "random"; // "random" | "infinitive" | "translation"
-    let useThird = true;        // проверять ли третью форму
-
-    let deck = [],
-        idx = 0,
-        current = null,
-        mode = null,          // режим текущего слова
-        answered = false,
-        right = 0,
-        history = [];         // [{ verb, user, asked, wrong }] — для таблицы результатов
-
-    const startEl = document.getElementById("startScreen"),
-          quizEl = document.getElementById("quiz"),
-          finalEl = document.getElementById("finalScreen"),
-          quizHint = document.getElementById("quizHint"),
-          progressEl = document.getElementById("progress"),
-          promptEl = document.getElementById("prompt"),
-          inputs = [1,2,3].map(i => document.getElementById("i" + i)),
-          labels = [1,2,3].map(i => document.getElementById("l" + i)),
-          resultEl = document.getElementById("result"),
-          scoreEl = document.getElementById("score"),
-          btn = document.getElementById("btn"),
-          finalScoreEl = document.getElementById("finalScore"),
-          finalMsgEl = document.getElementById("finalMsg"),
-          restartBtn = document.getElementById("restart"),
-          tableBody = document.getElementById("tableBody"),
-          col1 = document.getElementById("col1"),
-          col2 = document.getElementById("col2"),
-          col3 = document.getElementById("col3"),
-          col4 = document.getElementById("col4"),
-          thPP = document.getElementById("thPP"),
-          thirdToggle = document.getElementById("thirdToggle");
-
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function normalize(s) {
-      return s.trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ");
-    }
-
-    // Английские формы — только точное совпадение.
-    // Русский перевод — засчитываем точное совпадение или ключевое слово на границе слова.
-    function isCorrect(value, answers) {
-      if (!Array.isArray(answers)) answers = [answers];
-      const v = normalize(value);
-      return answers.some(a => {
-        const aNorm = normalize(a);
-        if (/[а-яё]/.test(aNorm)) {
-          if (aNorm === v) return true;
-          return aNorm.split(/\s+/).some(w => w.length > 2 &&
-            new RegExp("(^|[^а-яёa-z])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^а-яёa-z]|$)").test(v));
-        }
-        return aNorm === v;
-      });
-    }
-
-    // ===== Настройки: режим заданий =====
-    document.querySelectorAll(".segbtn").forEach(b => {
-      b.addEventListener("click", () => {
-        modeSetting = b.dataset.mode;
-        document.querySelectorAll(".segbtn").forEach(x => x.classList.toggle("active", x === b));
-      });
-    });
-
-    // ===== Настройки: третья форма вкл/выкл =====
-    thirdToggle.addEventListener("click", () => {
-      useThird = !useThird;
-      thirdToggle.classList.toggle("on", useThird);
-      thirdToggle.textContent = "Третья форма (Past Participle): " + (useThird ? "вкл" : "выкл");
-    });
-
-    function start(partIndex) {
-      deck = shuffle(parts[partIndex]);
-      idx = 0;
-      right = 0;
-      history = [];
-      startEl.classList.add("hidden");
-      finalEl.classList.add("hidden");
-      quizEl.classList.remove("hidden");
-      // Ширины колонок итоговой таблицы зависят от наличия третьей формы
-      col3.classList.toggle("hidden", !useThird);
-      thPP.classList.toggle("col-hidden", !useThird);
-      col1.classList.toggle("wide", !useThird);
-      col2.classList.toggle("wide", !useThird);
-      col4.classList.toggle("wide", !useThird);
-      quizHint.textContent = useThird
-        ? "Задание даётся инфинитивом или переводом. Заполни остальные формы."
-        : "Третья форма отключена: заполняем только Past Simple и перевод.";
-      next();
-    }
-
-    function backToMenu() {
-      quizEl.classList.add("hidden");
-      finalEl.classList.add("hidden");
-      startEl.classList.remove("hidden");
-    }
-
-    function next() {
-      if (idx >= deck.length) {
-        showFinal();
-        return;
-      }
-      current = deck[idx++];
-      mode = modeSetting === "random"
-        ? (Math.random() < 0.5 ? "infinitive" : "translation")
-        : modeSetting;
-      promptEl.textContent = mode === "infinitive" ? current[0] : firstTranslation(current);
-      progressEl.textContent = "Слово " + idx + " из " + deck.length;
-
-      // Раскладка полей ввода под режим и настройку третьей формы
-      let labelList, usedInputs;
-      if (mode === "infinitive") {
-        if (useThird) {
-          labelList = ["Past Simple", "Past Participle", "Перевод"];
-          usedInputs = 3;
-        } else {
-          labelList = ["Past Simple", "Перевод"];
-          usedInputs = 2;
-        }
-      } else {
-        if (useThird) {
-          labelList = ["Инфинитив", "Past Simple", "Past Participle"];
-          usedInputs = 3;
-        } else {
-          labelList = ["Инфинитив", "Past Simple"];
-          usedInputs = 2;
-        }
-      }
-      labels.forEach((l, i) => {
-        if (i < usedInputs) {
-          l.classList.remove("hidden");
-          l.textContent = labelList[i];
-          inputs[i].classList.remove("hidden");
-        } else {
-          l.classList.add("hidden");
-          inputs[i].classList.add("hidden");
-        }
-      });
-
-      inputs.forEach(i => { i.value = ""; i.className = ""; i.disabled = false; });
-      resultEl.textContent = "";
-      scoreEl.textContent = "Верных ответов: " + right;
-      answered = false;
-      btn.textContent = "Проверить";
-      inputs[0].focus();
-    }
-
-    function check() {
-      if (!answered) {
-        // Пары "ожидаемое — ввод" для видимых полей
-        const pairs = [];
-        if (mode === "infinitive") {
-          pairs.push({ exp: current[1], el: inputs[0], key: "ps" });
-          if (useThird) pairs.push({ exp: current[2], el: inputs[1], key: "pp" });
-          pairs.push({ exp: translation(current), el: inputs[useThird ? 2 : 1], key: "tr" });
-        } else {
-          pairs.push({ exp: [current[0]], el: inputs[0], key: "inf" });
-          pairs.push({ exp: current[1], el: inputs[1], key: "ps" });
-          if (useThird) pairs.push({ exp: current[2], el: inputs[2], key: "pp" });
-        }
-
-        const correct = pairs.map(p => isCorrect(p.el.value, p.exp));
-        const allOk = correct.every(Boolean);
-        pairs.forEach((p, i) => p.el.className = correct[i] ? "ok" : "bad");
-        inputs.forEach(i => i.disabled = true);
-
-        if (allOk) {
-          right++;
-          resultEl.textContent = "Верно! ✅";
-          resultEl.style.color = "#4caf50";
-        } else {
-          let full = current[0] + " — " + current[1][0];
-          if (useThird) full += " — " + current[2][0];
-          full += " (" + translation(current).join(", ") + ")";
-          resultEl.textContent = "Есть ошибки ❌ Правильно: " + full;
-          resultEl.style.color = "#ff5252";
-        }
-
-        // Раскладываем ответы по колонкам итоговой таблицы
-        // (порядок ввода зависит от режима задания!)
-        const user = { inf: "", ps: "", pp: "", tr: "" };
-        pairs.forEach(p => user[p.key] = p.el.value.trim());
-        const asked = {
-          inf: mode === "translation",
-          ps: true,
-          pp: useThird,
-          tr: mode === "infinitive"
-        };
-        history.push({ verb: current, user: user, asked: asked, wrong: !allOk });
-
-        scoreEl.textContent = "Верных ответов: " + right;
-        answered = true;
-        btn.textContent = idx >= deck.length ? "Показать результат →" : "Следующий глагол →";
-      } else {
-        next();
-      }
-    }
-
-    // Ячейка таблицы: что ввёл пользователь + при ошибке правильный вариант.
-    // Если форма не спрашивалась — показываем правильный вариант зелёным.
-    function makeCell(userVal, expected, isOk, asked) {
-      const td = document.createElement("td");
-      const ans = document.createElement("div");
-      const showExpected = expected.filter(e => e !== "-");
-      ans.className = asked ? (isOk ? "user-ok" : "user-bad") : "user-ok";
-      ans.textContent = asked ? (userVal !== "" ? userVal : "—") : showExpected.join(" / ");
-      td.appendChild(ans);
-      if (asked && !isOk) {
-        const need = document.createElement("div");
-        need.className = "need";
-        need.textContent = "нужно: " + showExpected.join(" / ");
-        td.appendChild(need);
-      }
-      return td;
-    }
-
-    function showFinal() {
-      quizEl.classList.add("hidden");
-      finalEl.classList.remove("hidden");
-      const pct = deck.length ? Math.round(right / deck.length * 100) : 0;
-      finalScoreEl.textContent = right + " / " + deck.length + "  (" + pct + "%)";
-      let msg;
-      if (pct === 100)      msg = "Безупречно! Все формы отскакивают от зубов 🎉";
-      else if (pct >= 80)   msg = "Отличный результат! Осталось закрепить пару глаголов.";
-      else if (pct >= 60)   msg = "Хорошо! Самые коварные формы уже знакомы.";
-      else                  msg = "Есть над чем поработать — пройдите ещё раз, сложные глаголы запомнятся.";
-      finalMsgEl.textContent = msg;
-
-      // Таблица результатов: слова в том порядке, в каком выпадали
-      tableBody.innerHTML = "";
-      history.forEach(h => {
-        const v = h.verb;
-        const exp = [ [v[0]], v[1], v[2], translation(v) ];
-        const userVals = [ h.user.inf, h.user.ps, h.user.pp, h.user.tr ];
-        const askedArr = [ h.asked.inf, h.asked.ps, h.asked.pp, h.asked.tr ];
-
-        const tr = document.createElement("tr");
-        tr.className = h.wrong ? "wrong" : "ok";
-        exp.forEach((e, i) => {
-          const cell = makeCell(userVals[i], e, !askedArr[i] || isCorrect(userVals[i], e), askedArr[i]);
-          // Колонку Past Participle скрываем, если третья форма выключена
-          if (i === 2 && !useThird) cell.classList.add("col-hidden");
-          tr.appendChild(cell);
-        });
-        tableBody.appendChild(tr);
-      });
-    }
-
-    document.getElementById("part1").addEventListener("click", () => start(0));
-    document.getElementById("part2").addEventListener("click", () => start(1));
-    document.getElementById("partAll").addEventListener("click", () => start(2));
-    restartBtn.addEventListener("click", backToMenu);
-    btn.addEventListener("click", check);
-    inputs.forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") check(); }));
-
-    // Кнопка перехода на сайт с тренировкой модулей
-    document.getElementById("modulesBtn").addEventListener("click", () => {
-      window.location.href = "https://olegus202.github.io/translate_words_training/";
-    });
-  </script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
